@@ -100,6 +100,31 @@ const QuestionDisplay = ({ questions, mode, allowHistory, onEdit }) => {
         traverseHistory(-1);
     };
 
+    // Keyboard Shortcuts
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (isFinished || isAnimating) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            if (e.key === 'ArrowRight') {
+                handleNext();
+            } else if (e.key === 'ArrowLeft') {
+                if (allowHistory && currentIndex > 0) {
+                    handlePrev();
+                }
+            } else if (e.key === ' ' || e.key === 'Enter') {
+                const currQ = history[currentIndex];
+                if (currQ && currQ.a) {
+                    e.preventDefault(); // Prevent scrolling on Space
+                    setShowAnswer((prev) => !prev);
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [currentIndex, isFinished, isAnimating, allowHistory, history]);
+
     // Render Logic
     if (isFinished) {
         return (
